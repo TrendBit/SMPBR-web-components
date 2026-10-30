@@ -104,7 +104,7 @@ export function ValueController(props : ValueControllerProps){
                             }
                             return true;
                         }}
-                    >set</Button>
+                    >Set</Button>
                 </div>
             </div>
         </div>
