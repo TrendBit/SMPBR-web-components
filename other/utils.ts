@@ -362,3 +362,68 @@ export function formatBytes(bytes: number | undefined): string {
     }
     return `${value.toFixed(unit === 0 ? 0 : 2)} ${units[unit]}`
 }
+
+// Opens the browser's native color picker by programmatically clicking a temporary
+// <input type="color"> and resolves with the picked color, or undefined when cancelled.
+// Must be called from a user gesture (e.g. a click handler) or the browser will ignore input.click().
+export function pickColor(initialColor = "#000000"): Promise<string | undefined> {
+    return new Promise((resolve) => {
+        const input = document.createElement("input");
+        input.type = "color";
+        input.value = initialColor;
+        input.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;";
+        document.body.appendChild(input);
+
+        const startedAt = Date.now();
+        let settled = false;
+        let pickerOpened = false;
+        let cancelTimer: number | undefined = undefined;
+
+        function finish(result: string | undefined) {
+            if (settled) return;
+            settled = true;
+            if (cancelTimer !== undefined) clearTimeout(cancelTimer);
+            input.removeEventListener("change", onChange);
+            window.removeEventListener("blur", onBlur);
+            window.removeEventListener("focus", onFocus);
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+            input.remove();
+            resolve(result);
+        }
+
+        // Some browsers don't fire "change" when the picker is dismissed via Cancel.
+        // The native dialog takes focus away, so closing it without a "change" event
+        // means the user cancelled. Give "change" a moment to arrive first.
+        function scheduleCancelCheck() {
+            if (!pickerOpened || settled || cancelTimer !== undefined) return;
+            cancelTimer = window.setTimeout(() => finish(undefined), 500);
+        }
+        function onBlur() {
+            pickerOpened = true;
+        }
+        function onFocus() {
+            // Not all browsers blur the window for the picker; a focus event well
+            // after the click is good enough evidence that the dialog was open.
+            if (!pickerOpened) {
+                pickerOpened = Date.now() - startedAt > 250;
+            }
+            scheduleCancelCheck();
+        }
+        function onVisibilityChange() {
+            if (document.hidden) {
+                pickerOpened = true;
+            } else {
+                scheduleCancelCheck();
+            }
+        }
+        function onChange() {
+            finish(input.value);
+        }
+
+        input.addEventListener("change", onChange);
+        window.addEventListener("blur", onBlur);
+        window.addEventListener("focus", onFocus);
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        input.click();
+    });
+}
