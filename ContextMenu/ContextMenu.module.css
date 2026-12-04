@@ -16,6 +16,14 @@
     -webkit-box-shadow: 5px 5px 15px 5px #000000C0; 
     box-shadow: 5px 5px 15px 5px #000000C0;
 }
+.container{
+    word-wrap: nowrap;
+    white-space: nowrap;
+}
+.container.wrap_text{
+    word-wrap: nowrap;
+    white-space: wrap;
+}
 .anchor{
     position: absolute;
     

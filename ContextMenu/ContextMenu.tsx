@@ -14,9 +14,14 @@ export type MenuPosition = {
 
 export type alignType = "left-top" | "right-top" | "left-bottom" | "right-bottom"
 
+export interface ContextMenuSettings {
+    align: alignType,
+    wrapText: boolean
+}
+
 export type ContextMenuValue = {
     isOpen: () => boolean;
-    open: (options: MenuOption[], position: MenuPosition | HTMLElement, align?: alignType) => void;
+    open: (options: MenuOption[], position: MenuPosition | HTMLElement, settings : Partial<ContextMenuSettings>) => void;
 };
 
 interface ContextMenuProviderProps {
@@ -24,23 +29,29 @@ interface ContextMenuProviderProps {
 }
 
 const ContextMenuContext = createContext<ContextMenuValue>();
+const defaultSettings: ContextMenuSettings = {
+    align: "left-top",
+    wrapText: false
+}
 
 export function ContextMenuProvider(props: ContextMenuProviderProps) {
     const [isOpen, setIsOpen] = createSignal(false);
     const [position, setPosition] = createSignal<MenuPosition>({ x: 0, y: 0 })
-    const [align, setAlign] = createSignal<alignType>("left-top")
+    const [settings, setSettings] = createSignal<ContextMenuSettings>(defaultSettings)
     const [options, setOptions] = createSignal<MenuOption[]>([])
     let element: HTMLDivElement | undefined;
     let anchor: HTMLDivElement | undefined;
     let firstClick: boolean = false;
     
-    function open(options: MenuOption[], targetPosition: MenuPosition | HTMLElement, align: alignType = "left-top") {
+    function open(options: MenuOption[], targetPosition: MenuPosition | HTMLElement, settings: Partial<ContextMenuSettings>) {
+        const new_settings = {...defaultSettings, ...settings}
+        
         if (element === undefined || anchor === undefined) {
             return
         }
         if (targetPosition instanceof HTMLElement) {
             const elementPos = targetPosition.getBoundingClientRect();
-            switch (align) {
+            switch (new_settings.align) {
                 case "left-top":
                     targetPosition = { x: elementPos.left, y: elementPos.top };
                     break;
@@ -66,7 +77,7 @@ export function ContextMenuProvider(props: ContextMenuProviderProps) {
             x: targetPosition.x - offset.x + lastPos.x,
             y: targetPosition.y - offset.y + lastPos.y
         })
-        setAlign(align)
+        setSettings(new_settings)
         setOptions(options)
     }
 
@@ -142,8 +153,9 @@ export function ContextMenuProvider(props: ContextMenuProviderProps) {
             <div class={styles.anchor} ref={anchor} style={toStylePosition(position())}>
                 <div classList={{
                     [styles.container]: true,
-                    [styles.hidden]: !isOpen()
-                }} ref={element} style={toStyleAlign(align())}>
+                    [styles.hidden]: !isOpen(),
+                    [styles.wrap_text]: settings().wrapText
+                }} ref={element} style={toStyleAlign(settings().align)}>
                     <For each={options()}>
                         {(opt) => (
                             <p class={opt.class + " " + styles.option} onclick={(e) => { close(); opt.action(); e.stopPropagation(); }}>{opt.label}</p>
