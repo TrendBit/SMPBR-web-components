@@ -30,7 +30,7 @@ function ModalWindow(props: ModalWindowProps) {
                         <div>
 
                         </div>
-                        <Button class={styles.close_button} flat={true} tooltip="close this window" callback={props.closeCallback}>
+                        <Button class={styles.close_button} flat={true} tooltip="close this window" actionName="Close window" callback={props.closeCallback}>
                             {props.closeButtonContent?.()??"X"}
                         </Button>
                     </div>
