@@ -63,6 +63,7 @@ export function ValueController(props : ValueControllerProps){
                 <Button 
                     callback={props.onClick}
                     tooltip={props.buttonTooltip}
+                    actionName={props.buttonText}
                 >{props.buttonText}</Button>
                 <div class={styles["input-container"]}>
                     <input 
@@ -92,6 +93,7 @@ export function ValueController(props : ValueControllerProps){
                         class={"button " + styles["set-button"]}
                         tooltip="send the value to api"
                         disabledTooltip="no value set"
+                        actionName={"Set " + props.valueName}
                         callback={async () => {
                             if(inputField){
                                 if(inputField.value!=""){
