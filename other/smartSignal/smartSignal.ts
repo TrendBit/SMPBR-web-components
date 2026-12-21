@@ -1,4 +1,4 @@
-import { Accessor, createSignal, Setter, Signal } from "solid-js";
+import { type Accessor, createSignal, type Setter, type Signal } from "solid-js";
 
 
 

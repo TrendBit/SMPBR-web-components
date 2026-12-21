@@ -1,5 +1,5 @@
 import objectHash from "object-hash";
-import { Reconciler, ReconcilerResult } from "./smartSignal";
+import { Reconciler, type ReconcilerResult } from "./smartSignal";
 
 export type ReconcilerElementID = string;
 

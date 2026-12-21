@@ -1,4 +1,4 @@
-import { createContext, useContext, createSignal, onMount, onCleanup, JSXElement, JSX, Show } from "solid-js";
+import { createContext, useContext, createSignal, onMount, onCleanup, Show, type JSXElement, type JSX } from "solid-js";
 import { For } from "solid-js";
 
 import styles from "./PopupProvider.module.css"

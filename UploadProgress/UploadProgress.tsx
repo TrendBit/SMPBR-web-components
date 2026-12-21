@@ -1,4 +1,4 @@
-import { apiUploadProgress } from "../../common-types/Utility"
+import { type apiUploadProgress } from "../../common-types/Utility"
 import { formatBytes, timeElapsedString } from "../other/utils"
 import { ProgressBar } from "../ProgressBar/ProgressBar"
 import styles from "./UploadProgress.module.css"
