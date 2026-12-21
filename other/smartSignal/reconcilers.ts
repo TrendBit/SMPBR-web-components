@@ -4,8 +4,9 @@ import { Reconciler, type ReconcilerResult } from "./smartSignal";
 export type ReconcilerElementID = string;
 
 
-export class ArrayReconciler<U extends object> extends Reconciler<U[] | undefined>{
+export class ArrayReconciler<U> extends Reconciler<U[]>{
     protected hashes: Record<ReconcilerElementID, {hash: string, val: U}> = {};
+    protected order: ReconcilerElementID[] = [];
     protected getID: (element: U) => ReconcilerElementID;
 
     constructor(getID: (element: U) => ReconcilerElementID) {
@@ -13,75 +14,63 @@ export class ArrayReconciler<U extends object> extends Reconciler<U[] | undefine
         this.getID = getID
     }
 
-    addElement(value: U, valueHash: string, valueID: ReconcilerElementID, result: U[], newHashes: typeof this.hashes) {
-        result.push(value)
-
-        newHashes[valueID] = {
-            hash: valueHash,
-            val: value
+    protected hashElement(value: U): string {
+        if (typeof value === "object" && value !== null) {
+            return objectHash(value);
         }
+        return String(value);
     }
-    
-    reconcile(newVal: U[]): ReconcilerResult<U[]> {
-        let changed = false;
 
-        if (newVal === undefined) {
-            return {
-                changed: true,
-                value: newVal
-            }
-        }
+    reconcile(newVal: U[]): ReconcilerResult<U[]> {
+        let changed = newVal.length !== this.order.length;
 
         const result: U[] = [];
-        const newHashes : typeof this.hashes = {}
+        const newHashes : typeof this.hashes = {};
+        const newOrder : ReconcilerElementID[] = [];
 
-        for (let val of newVal) {
+        for (let i = 0; i < newVal.length; i++) {
+            const val = newVal[i];
             const id = this.getID(val);
             const last = this.hashes[id];
-            const newHash = objectHash(val);
+            const newHash = this.hashElement(val);
 
             if (last === undefined) {
-                this.addElement(
-                    val,
-                    newHash,
-                    id,
-                    result,
-                    newHashes
-                )
                 changed = true;
+                newHashes[id] = {
+                    hash: newHash,
+                    val: val
+                };
+                result.push(val);
+            } else if (last.hash !== newHash) {
+                changed = true;
+                newHashes[id] = {
+                    hash: newHash,
+                    val: val
+                };
+                result.push(val);
             } else {
-                if (last.hash !== newHash) {
-                    this.addElement(
-                        val,
-                        newHash,
-                        id,
-                        result,
-                        newHashes
-                    )
-                    changed = true
-                } else {
-                    this.addElement(
-                        last.val,
-                        last.hash,
-                        id,
-                        result,
-                        newHashes
-                    )
-                }
+                newHashes[id] = last;
+                result.push(last.val);
             }
+
+            if (this.order[i] !== id) {
+                changed = true;
+            }
+            newOrder.push(id);
         }
-        
+
         if (changed) {
-            this.hashes = newHashes
+            this.hashes = newHashes;
+            this.order = newOrder;
             return {
                 changed: true,
                 value: result
-            }
-        } else {
-            return {
-                changed: false,
-            }
+            };
         }
+
+        return {
+            changed: false
+        };
     }
 }
 
